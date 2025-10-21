@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Radio de Fracturamiento - Método Dai (2002)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #34495e;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .col {
+            flex: 1;
+        }
+        .result-box {
+            background: #e8f4fc;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+            margin-top: 20px;
+        }
+        .result-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .note {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 4px;
+            border-left: 4px solid #ffc107;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 20px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .formula {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            margin: 10px 0;
+            border-left: 4px solid #27ae60;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Calculadora Radio de Fracturamiento</h1>
+        <h2>Método Dai (2002) - Velocidad de Detonación/4</h2>
+        
+        <div class="note">
+            <strong>⚠️ Nota:</strong> La velocidad de detonación se divide entre 4 como se solicitó.
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <h3>📌 Datos del Explosivo</h3>
+                <div class="input-group">
+                    <label>Densidad del explosivo (ρ₀) [g/cm³]:</label>
+                    <input type="number" id="densidadExplosivo" step="0.01" value="0.85">
+                </div>
+                <div class="input-group">
+                    <label>Velocidad de detonación (v_d) [m/s]:</label>
+                    <input type="number" id="velocidadDetonacion" step="100" value="3950">
+                </div>
+            </div>
+
+            <div class="col">
+                <h3>🪨 Datos de la Roca</h3>
+                <div class="input-group">
+                    <label>Densidad de la roca (ρ_r) [g/cm³]:</label>
+                    <input type="number" id="densidadRoca" step="0.01" value="2.64">
+                </div>
+                <div class="input-group">
+                    <label>Velocidad onda P (V_p) [m/s]:</label>
+                    <input type="number" id="velocidadOndaP" step="100" value="4840">
+                </div>
+                <div class="input-group">
+                    <label>Relación de Poisson (ν):</label>
+                    <input type="number" id="poisson" step="0.01" value="0.21">
+                </div>
+                <div class="input-group">
+                    <label>Resistencia compresión dinámica (σ_cd) [MPa]:</label>
+                    <input type="number" id="compresionDinamica" step="1" value="413.6">
+                </div>
+                <div class="input-group">
+                    <label>Resistencia tensión dinámica (σ_td) [MPa]:</label>
+                    <input type="number" id="tensionDinamica" step="1" value="10">
+                </div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Radio del barreno (r_h) [cm]:</label>
+            <input type="number" id="radioBarreno" step="0.1" value="3.8">
+        </div>
+
+        <button onclick="calcularRadios()">🔄 Calcular Radios de Fracturamiento</button>
+
+        <div class="result-box">
+            <h3>📈 Resultados</h3>
+            
+            <div class="formula">
+                v_d_ajustada = v_d / 4 = <span id="vdAjustada">987.5</span> m/s
+            </div>
+
+            <div class="input-group">
+                <label>Presión de detonación (P_CJ) [MPa]:</label>
+                <div class="result-value" id="presionDetonacion">828.20</div>
+            </div>
+
+            <div class="input-group">
+                <label>Impedancia del explosivo (n_z):</label>
+                <div class="result-value" id="impedancia">0.065</div>
+            </div>
+
+            <div class="input-group">
+                <label>Presión del barreno (P_h) [MPa]:</label>
+                <div class="result-value" id="presionBarreno">1556.98</div>
+            </div>
+
+            <div class="input-group">
+                <label>Radio de trituración (R_crush) [cm]:</label>
+                <div class="result-value" id="rcrush">7.89</div>
+            </div>
+
+            <div class="input-group">
+                <label>Radio de fracturamiento (R_crack) [cm]:</label>
+                <div class="result-value" id="rcrack">55.82</div>
+            </div>
+
+            <div class="input-group">
+                <label>Área de influencia [m²]:</label>
+                <div class="result-value" id="areaInfluencia">0.98</div>
+            </div>
+        </div>
+
+        <div class="note">
+            <strong>📝 Fórmulas utilizadas:</strong><br>
+            • P_CJ = ρ₀ × (v_d/4)²<br>
+            • n_z = (ρ₀ × (v_d/4)) / (ρ_r × V_p)<br>
+            • P_h = 2/(1 + n_z) × P_CJ<br>
+            • R_crush = (P_h/σ_cd)^((1-ν)/2) × r_h<br>
+            • R_crack = (σ_cd/σ_td)^((1-ν)/(2×(1-2ν))) × R_crush<br>
+            • Área = π × (R_crack/100)²
+        </div>
+    </div>
+
+    <script>
+        function calcularRadios() {
+            // Obtener valores de los inputs
+            const ρ0 = parseFloat(document.getElementById('densidadExplosivo').value);
+            const vd = parseFloat(document.getElementById('velocidadDetonacion').value);
+            const ρr = parseFloat(document.getElementById('densidadRoca').value);
+            const Vp = parseFloat(document.getElementById('velocidadOndaP').value);
+            const ν = parseFloat(document.getElementById('poisson').value);
+            const σcd = parseFloat(document.getElementById('compresionDinamica').value);
+            const σtd = parseFloat(document.getElementById('tensionDinamica').value);
+            const rh = parseFloat(document.getElementById('radioBarreno').value);
+
+            // Ajustar velocidad de detonación (dividir entre 4)
+            const vdAjustada = vd / 4;
+
+            // Calcular presión de detonación
+            const PCJ = ρ0 * Math.pow(vdAjustada, 2) / 1000; // Convertir a MPa
+
+            // Calcular impedancia del explosivo
+            const nz = (ρ0 * vdAjustada) / (ρr * Vp);
+
+            // Calcular presión del barreno
+            const Ph = (2 / (1 + nz)) * PCJ;
+
+            // Calcular R_crush
+            const Rcrush = Math.pow(Ph / σcd, (1 - ν) / 2) * rh;
+
+            // Calcular R_crack
+            const Rcrack = Math.pow(σcd / σtd, (1 - ν) / (2 * (1 - 2 * ν))) * Rcrush;
+
+            // Calcular área de influencia
+            const area = Math.PI * Math.pow(Rcrack / 100, 2);
+
+            // Mostrar resultados
+            document.getElementById('vdAjustada').textContent = vdAjustada.toFixed(1);
+            document.getElementById('presionDetonacion').textContent = PCJ.toFixed(2);
+            document.getElementById('impedancia').textContent = nz.toFixed(3);
+            document.getElementById('presionBarreno').textContent = Ph.toFixed(2);
+            document.getElementById('rcrush').textContent = Rcrush.toFixed(2);
+            document.getElementById('rcrack').textContent = Rcrack.toFixed(2);
+            document.getElementById('areaInfluencia').textContent = area.toFixed(2);
+        }
+
+        // Calcular al cargar la página
+        window.onload = calcularRadios;
+    </script>
+</body>
+</html>
